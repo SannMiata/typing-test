@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Typing Test nega</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+
+  body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    font-family: 'Roboto Mono', monospace;
+    color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    user-select: none;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .container {
+    background: rgba(0,0,0,0.75);
+    padding: 30px 40px;
+    border-radius: 20px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 0 30px rgba(255,255,255,0.2);
+    text-align: center;
+    z-index: 10;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  .word-display {
+    font-size: 1.2rem;
+    margin: 30px 0 20px;
+    min-height: 50px;
+    user-select: none;
+    white-space: nowrap;
+    overflow-x: auto;
+    text-align: left;
+  }
+
+  .input-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+
+  #highlightedText {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 48px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1.5rem;
+    padding: 12px 15px;
+    border-radius: 15px;
+    pointer-events: none;
+    user-select: none;
+    color: white;
+    white-space: nowrap;
+    overflow-x: auto;
+    letter-spacing: 0.05em;
+    box-sizing: border-box;
+    text-align: left;
+  }
+
+  #highlightedText .correct {
+    color: #7CFC00; /* light green */
+  }
+
+  #highlightedText .incorrect {
+    color: #FF4C4C; /* red */
+  }
+
+  input[type="text"] {
+    width: 100%;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1.5rem;
+    padding: 12px 15px;
+    border-radius: 15px;
+    border: 2px solid #9575cd;
+    outline: none;
+    box-sizing: border-box;
+    background: rgba(255,255,255,0.05);
+    color: transparent;
+    caret-color: white;
+    letter-spacing: 0.05em;
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+    overflow-x: auto;
+    text-align: left;
+  }
+
+  input[type="text"]::selection {
+    background: #7c3aed66;
+  }
+
+  .stats {
+    margin-top: 15px;
+    font-size: 1.2rem;
+    display: flex;
+    justify-content: space-around;
+    user-select: none;
+  }
+
+  button {
+    margin-top: 30px;
+    background: #9575cd;
+    border: none;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 15px #7c3aed;
+    transition: background 0.3s ease;
+  }
+
+  button:hover {
+    background: #7c3aed;
+  }
+
+  /* Confetti styles */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background-color: #fce18a;
+    opacity: 0.9;
+    z-index: 9999;
+    animation-name: confetti-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes confetti-fall {
+    0% {transform: translateY(-10px) rotate(0deg);}
+    100% {transform: translateY(100vh) rotate(360deg);}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Typing Test nega</h2>
+  <div class="word-display" id="wordDisplay">Click Start</div>
+  <div class="input-wrapper">
+    <div id="highlightedText"></div>
+    <input type="text" id="inputBox" placeholder="Type the word and end with '.'" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+  </div>
+  <div class="stats">
+    <div>WPM: <span id="wpm">0</span></div>
+    <div>Accuracy: <span id="accuracy">100%</span></div>
+    <div>Time: <span id="time">60</span>s</div>
+  </div>
+  <button id="startBtn">Start Test</button>
+</div>
+
+<script>
+  const words = [
+    // 1000+ words programming + English mix (same as before)
+    "abstract","algorithm","array","argument","async","await","backend","binary","boolean","bug",
+    "byte","cache","class","client","code","compiler","constant","constructor","context","cookie",
+    "cryptography","database","debug","default","dependency","developer","dictionary","dispatch","div","document",
+    "dynamic","element","encryption","endpoint","event","exception","expression","factory","feature","field",
+    "file","filter","framework","function","gateway","git","graph","hash","heap","header",
+    "hook","html","http","https","implementation","import","index","inheritance","instance","interface",
+    "iteration","json","key","lambda","library","link","list","logic","loop","machine",
+    "method","middleware","module","namespace","node","null","object","observer","operator","optimization",
+    "package","parameter","parse","platform","pointer","polymorphism","private","procedure","process","prototype",
+    "protocol","proxy","queue","react","recursion","reference","register","repository","request","response",
+    "runtime","scope","script","sdk","server","service","session","setter","software","socket",
+    "source","stack","state","statement","string","struct","syntax","table","tag","task",
+    "template","thread","token","trace","transaction","try","typescript","unicode","unit","upload",
+    "url","user","variable","vector","version","virtual","void","webpack","while","window",
+    "xml","xor","yield","zip","zoom",
+    // common English words mixed in
+    "abruptly","absurd","abyss","affix","askew","avenue","awkward","axiom","azure","bagpipes",
+    "bandwagon","banjo","bayou","beekeeper","bikini","blitz","blizzard","boggle","bookworm","boxcar",
+    "buffalo","buffoon","buxom","buzzard","buzzing","buzzwords","caliph","cobweb","cockiness","croquet",
+    "crypt","curacao","cycle","daiquiri","dirndl","disavow","dizzying","duplex","dwarves","embezzle",
+    "equip","espionage","euouae","exodus","faking","fishhook","fixable","fjord","flapjack","flopping",
+    "fluffiness","flyby","foxglove","frazzled","frizzled","fuchsia","funny","gabby","galaxy","galvanize",
+    "gazebo","giaour","gizmo","glowworm","glyph","gnarly","gnostic","gossip","grogginess","haiku",
+    "haphazard","hyphen","iatrogenic","icebox","injury","ivory","ivy","jackpot","jaundice","jawbreaker",
+    "jaywalk","jazziest","jazzy","jelly","jigsaw","jinx","jiujitsu","jockey","jogging","joking",
+    "jovial","joyful","juicy","jukebox","jumbo","kayak","kazoo","keyhole","khaki","kilobyte",
+    "kiosk","kitsch","kiwifruit","klutz","knapsack","larynx","lengths","lucky","luxury","lymph",
+    "marquis","matrix","megahertz","microwave","mnemonic","mystify","naphtha","nightclub","nowadays","numbskull",
+    "nymph","onyx","ovary","oxidize","oxygen","pajama","peekaboo","phlegm","pixel","pizazz",
+    "pneumonia","polka","pshaw","psyche","puppy","puzzling","quartz","queue","quips","quixotic",
+    "quiz","quizzes","quorum","razzmatazz","rhubarb","rhythm","rickshaw","schnapps","scratch","shiv",
+    "snazzy","sphinx","spritz","squawk","staff","strength","strengths","stretch","stronghold","stymied",
+    "subway","swivel","syndrome","thriftless","thumbscrew","topaz","transcript","transgress","transplant","triphthong",
+    "twelfth","twelfths","unknown","unworthy","unzip","uptown","vaporize","vixen","vodka","voodoo",
+    "vortex","walkway","waltz","wave","wavy","waxy","wellspring","wheezy","whiskey","whizzing",
+    "whomever","wimpy","witchcraft","wizard","woozy","wristwatch","wyvern","xylophone","yachtsman","yippee",
+    "yoked","youthful","yummy","zephyr","zigzag","zigzagging","zilch","zipper","zodiac","zombie"
+  ];
+
+  const wordDisplay = document.getElementById('wordDisplay');
+  const inputBox = document.getElementById('inputBox');
+  const highlightedText = document.getElementById('highlightedText');
+  const wpmDisplay = document.getElementById('wpm');
+  const accuracyDisplay = document.getElementById('accuracy');
+  const timeDisplay = document.getElementById('time');
+  const startBtn = document.getElementById('startBtn');
+
+  let currentWord = "";
+  let timer = null;
+  let timeLeft = 60;
+  let totalTyped = 0;
+  let correctTyped = 0;
+
+  function chooseWord() {
+    return words[Math.floor(Math.random() * words.length)];
+  }
+
+  function startTest() {
+    currentWord = chooseWord();
+    wordDisplay.textContent = currentWord;
+    inputBox.value = "";
+    highlightedText.textContent = "";
+    inputBox.disabled = false;
+    inputBox.focus();
+    wpmDisplay.textContent = "0";
+    accuracyDisplay.textContent = "100%";
+    timeLeft = 60;
+    timeDisplay.textContent = timeLeft;
+    totalTyped = 0;
+    correctTyped = 0;
+    startBtn.disabled = true;
+
+    if(timer) clearInterval(timer);
+
+    timer = setInterval(() => {
+      timeLeft--;
+      timeDisplay.textContent = timeLeft;
+
+      if(timeLeft <= 0) {
+        clearInterval(timer);
+        finishTest();
+      }
+    }, 1000);
+  }
+
+  function finishTest() {
+    inputBox.disabled = true;
+    startBtn.disabled = false;
+
+    const accuracy = totalTyped > 0 ? (correctTyped / totalTyped) * 100 : 100;
+    const minutes = 60 / 60;
+    const wpm = (correctTyped) / minutes;
+
+    showConfetti();
+
+    setTimeout(() => {
+      alert(`Time's up!\nYour typing speed: ${Math.round(wpm)} WPM\nAccuracy: ${accuracy.toFixed(2)}%`);
+    }, 500);
+  }
+
+  function showConfetti() {
+    const confettiCount = 150;
+    for (let i = 0; i < confettiCount; i++) {
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti-piece');
+      confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+      confetti.style.left = Math.random() * window.innerWidth + 'px';
+      confetti.style.top = -10 + 'px';
+      confetti.style.width = (5 + Math.random() * 10) + 'px';
+      confetti.style.height = (5 + Math.random() * 10) + 'px';
+      confetti.style.animationDuration = (2 + Math.random() * 3) + 's';
+      confetti.style.animationDelay = (Math.random() * 3) + 's';
+      document.body.appendChild(confetti);
+
+      setTimeout(() => {
+        confetti.remove();
+      }, 5000);
+    }
+  }
+
+  function updateHighlight(text) {
+    let html = "";
+    const compareText = currentWord;
+    for(let i=0; i < text.length; i++) {
+      const charTyped = text[i];
+      const charActual = compareText[i] || "";
+      if(charTyped.toLowerCase() === charActual.toLowerCase()) {
+        html += `<span class="correct">${charTyped}</span>`;
+      } else {
+        html += `<span class="incorrect">${charTyped}</span>`;
+      }
+    }
+    highlightedText.innerHTML = html;
+  }
+
+  inputBox.addEventListener('input', (e) => {
+    const val = inputBox.value;
+    const valWithoutDot = val.replace(/\.+$/, '');
+
+    updateHighlight(valWithoutDot);
+
+    if(val.endsWith('.')) {
+      const typedWord = valWithoutDot;
+
+      totalTyped++;
+      if(typedWord.toLowerCase() === currentWord.toLowerCase()) {
+        correctTyped++;
+      }
+
+      // Update stats
+      const accuracy = totalTyped > 0 ? (correctTyped / totalTyped) * 100 : 100;
+      const minutes = (60 - timeLeft) / 60 || 1/60;
+      const wpm = (correctTyped) / minutes;
+      wpmDisplay.textContent = Math.round(wpm);
+      accuracyDisplay.textContent = accuracy.toFixed(2) + '%';
+
+      // Next word
+      currentWord = chooseWord();
+      wordDisplay.textContent = currentWord;
+      inputBox.value = "";
+      highlightedText.innerHTML = "";
+    }
+  });
+
+  startBtn.addEventListener('click', startTest);
+</script>
+
+</body>
+</html>
